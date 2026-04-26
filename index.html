@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistemas Embarcados — Mini Projetos | SENAI</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e28;
+    --border: #252936;
+    --accent: #f97316;
+    --accent2: #3b82f6;
+    --accent3: #10b981;
+    --accent4: #8b5cf6;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --tag-bg: #1e2130;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #0d0f14 0%, #13161e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 40px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(249,115,22,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .header-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .header-title span { color: var(--accent); }
+  .header-sub { color: var(--muted); font-size: 13px; }
+  .header-badges { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .badge {
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .badge.orange { border-color: rgba(249,115,22,0.4); color: var(--accent); }
+  .badge.blue { border-color: rgba(59,130,246,0.4); color: var(--accent2); }
+  .badge.green { border-color: rgba(16,185,129,0.4); color: var(--accent3); }
+
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0 40px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 14px 20px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .content { padding: 32px 40px; max-width: 1100px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  @media(max-width: 700px) { .projects-grid { grid-template-columns: 1fr; } }
+
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .project-card:hover { transform: translateY(-2px); }
+  .project-card.active { border-color: var(--card-accent); }
+
+  .card-header {
+    padding: 20px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .card-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .card-meta { flex: 1; }
+  .card-number {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .card-body { padding: 16px 20px 20px; }
+  .card-desc { color: #9ca3af; font-size: 13.5px; line-height: 1.65; margin-bottom: 14px; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .detail-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-top: 8px;
+    display: none;
+  }
+  .detail-panel.open { display: block; animation: slideDown 0.25s ease; }
+  @keyframes slideDown { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+
+  .detail-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 20px;
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media(max-width: 700px) { .detail-grid { grid-template-columns: 1fr; } }
+
+  .detail-block { margin-bottom: 4px; }
+  .detail-block-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .obj-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    margin-bottom: 8px; font-size: 13.5px; color: #9ca3af;
+  }
+  .obj-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+
+  .comp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .comp-table th {
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .comp-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    color: #9ca3af;
+    vertical-align: top;
+  }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .comp-table tr:hover td { background: var(--surface2); }
+  .comp-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .crit-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .crit-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+  }
+  .crit-name { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; }
+  .crit-peso {
+    font-size: 12px; font-weight: 700;
+    padding: 3px 10px; border-radius: 20px;
+  }
+  .crit-items { list-style: none; }
+  .crit-items li {
+    font-size: 13px; color: #9ca3af;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .crit-items li:last-child { border-bottom: none; }
+  .crit-items li::before { content: '—'; color: var(--muted); flex-shrink: 0; }
+
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 8px; top: 8px; bottom: 8px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent4));
+    border-radius: 2px;
+  }
+  .tl-item { position: relative; margin-bottom: 28px; }
+  .tl-dot {
+    position: absolute; left: -24px; top: 4px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+  }
+  .tl-week { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .tl-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .tl-desc { font-size: 13px; color: #9ca3af; line-height: 1.6; }
+  .tl-trello {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--accent2);
+    margin-top: 8px;
+    font-weight: 600;
+  }
+
+  .trello-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .trello-board {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+  }
+  @media(max-width: 700px) { .trello-board { grid-template-columns: 1fr 1fr; } }
+  .trello-col {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 12px;
+  }
+  .trello-col-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px; font-weight: 700;
+    margin-bottom: 10px; text-align: center;
+  }
+  .trello-card-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 10px;
+    font-size: 11.5px; color: #9ca3af;
+    margin-bottom: 7px; line-height: 1.4;
+  }
+  .trello-card-item:last-child { margin-bottom: 0; }
+  .trello-label {
+    display: inline-block;
+    width: 28px; height: 4px;
+    border-radius: 2px; margin-bottom: 5px;
+  }
+
+  .close-detail {
+    float: right;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    padding: 4px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .close-detail:hover { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">SENAI · Sistemas Embarcados</div>
+  <div class="header-title">Mini <span>Projetos</span> Práticos</div>
+  <div class="header-sub">Disciplina de Sistemas Embarcados — Arduino / ESP32 / Opta · IHM Web · Trello</div>
+  <div class="header-badges">
+    <span class="badge orange">4 Mini Projetos</span>
+    <span class="badge blue">Interface Web Responsiva</span>
+    <span class="badge green">Documentação Trello</span>
+    <span class="badge">Metodologia MESEP</span>
+    <span class="badge">Arduino / ESP32 / Opta</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('projetos', this)">📦 Projetos</button>
+  <button class="tab-btn" onclick="switchTab('competencias', this)">🎯 Competências</button>
+  <button class="tab-btn" onclick="switchTab('criterios', this)">📊 Avaliação</button>
+  <button class="tab-btn" onclick="switchTab('cronograma', this)">📅 Cronograma</button>
+  <button class="tab-btn" onclick="switchTab('trello', this)">🗂️ Trello</button>
+</div>
+
+<div class="content">
+
+  <!-- PROJETOS -->
+  <div class="tab-panel active" id="tab-projetos">
+    <div class="section-title">Clique em um projeto para ver detalhes</div>
+    <div class="projects-grid">
+
+      <div class="project-card" id="card-1" style="--card-accent:#f97316" onclick="toggleDetail(1)">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(249,115,22,0.12)">🤖</div>
+          <div class="card-meta">
+            <div class="card-number" style="color:#f97316">Mini Projeto 01</div>
+            <div class="card-title">Robô Otto</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-desc">Robô bípede de código aberto, impresso em 3D, controlado via ESP32. Movimentos programáveis e controle remoto via interface web responsiva.</div>
+          <div class="card-tags">
+            <span class="tag">Arduino/ESP32</span><span class="tag">Servomotores</span><span class="tag">Ultrassom</span><span class="tag">WebSocket</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card" id="card-2" style="--card-accent:#3b82f6" onclick="toggleDetail(2)">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(59,130,246,0.12)">🚗</div>
+          <div class="card-meta">
+            <div class="card-number" style="color:#3b82f6">Mini Projeto 02</div>
+            <div class="card-title">Carro LEGO I</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-desc">Veículo motorizado com peças LEGO Technic e Arduino/ESP32. Controle direcional em tempo real via interface web com joystick virtual.</div>
+          <div class="card-tags">
+            <span class="tag">LEGO Technic</span><span class="tag">Motor DC</span><span class="tag">Ponte H</span><span class="tag">HTTP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card" id="card-3" style="--card-accent:#10b981" onclick="toggleDetail(3)">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(16,185,129,0.12)">🏎️</div>
+          <div class="card-meta">
+            <div class="card-number" style="color:#10b981">Mini Projeto 03</div>
+            <div class="card-title">Carro LEGO II</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-desc">Evolução do Carro LEGO I com sensores adicionais (linha, obstáculo) e modos autônomo/manual alternáveis pela interface web.</div>
+          <div class="card-tags">
+            <span class="tag">Sensor de Linha</span><span class="tag">Modo Autônomo</span><span class="tag">PWM</span><span class="tag">Wi-Fi AP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card" id="card-4" style="--card-accent:#8b5cf6" onclick="toggleDetail(4)">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(139,92,246,0.12)">🏭</div>
+          <div class="card-meta">
+            <div class="card-number" style="color:#8b5cf6">Mini Projeto 04</div>
+            <div class="card-title">Esteira Industrial</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-desc">Esteira de produção simulada com Arduino Opta (Finder). Supervisão industrial com interface SCADA web, contagem de peças e lógica de emergência.</div>
+          <div class="card-tags">
+            <span class="tag">Arduino Opta</span><span class="tag">CLP</span><span class="tag">IIoT</span><span class="tag">SCADA</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="detail-panel" id="detail-1">
+      <button class="close-detail" onclick="toggleDetail(1)">✕ Fechar</button>
+      <div class="detail-title" style="color:#f97316">🤖 Robô Otto com Arduino/ESP32</div>
+      <div class="detail-grid">
+        <div class="detail-block">
+          <div class="detail-block-title">Objetivos de Aprendizagem</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#f97316"></div>Montar e programar servomotores para movimento bípede coordenado</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#f97316"></div>Configurar o ESP32 como servidor HTTP/WebSocket em modo Access Point</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#f97316"></div>Desenvolver interface web responsiva para controle via celular e tablet</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#f97316"></div>Integrar sensor ultrassônico para desvio autônomo de obstáculos</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#f97316"></div>Documentar todas as etapas no Trello com evidências fotográficas</div>
+        </div>
+        <div class="detail-block">
+          <div class="detail-block-title">Tecnologias e Componentes</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#f97316"></div>Microcontrolador: Arduino Nano ou ESP32</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#f97316"></div>Atuadores: 4× servomotores SG90</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#f97316"></div>Sensor: HC-SR04 (ultrassônico)</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#f97316"></div>Estrutura: peças impressas em 3D (Otto standard)</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#f97316"></div>IHM: HTML + CSS + JS com WebSocket / HTTP POST</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-panel" id="detail-2">
+      <button class="close-detail" onclick="toggleDetail(2)">✕ Fechar</button>
+      <div class="detail-title" style="color:#3b82f6">🚗 Carro LEGO I — Controle Básico</div>
+      <div class="detail-grid">
+        <div class="detail-block">
+          <div class="detail-block-title">Objetivos de Aprendizagem</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#3b82f6"></div>Integrar estrutura mecânica LEGO com eletrônica embarcada</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#3b82f6"></div>Controlar motores DC com driver Ponte H (L298N / L293D)</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#3b82f6"></div>Desenvolver joystick virtual responsivo na interface web</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#3b82f6"></div>Implementar comunicação HTTP entre interface e firmware</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#3b82f6"></div>Documentar montagem e testes no Trello</div>
+        </div>
+        <div class="detail-block">
+          <div class="detail-block-title">Tecnologias e Componentes</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#3b82f6"></div>Microcontrolador: ESP32 DevKit</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#3b82f6"></div>Driver: L298N (Ponte H dupla)</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#3b82f6"></div>Motores: 2× Motor DC com caixa de redução</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#3b82f6"></div>Estrutura: LEGO Technic (chassi 4 rodas)</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#3b82f6"></div>IHM: HTML + joystick touch (JavaScript)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-panel" id="detail-3">
+      <button class="close-detail" onclick="toggleDetail(3)">✕ Fechar</button>
+      <div class="detail-title" style="color:#10b981">🏎️ Carro LEGO II — Sensores e Autonomia</div>
+      <div class="detail-grid">
+        <div class="detail-block">
+          <div class="detail-block-title">Objetivos de Aprendizagem</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#10b981"></div>Integrar sensores de linha e obstáculo ao sistema de controle</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#10b981"></div>Implementar lógica de alternância manual/autônomo via interface</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#10b981"></div>Usar PWM para controle de velocidade proporcional</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#10b981"></div>Exibir telemetria de sensores em tempo real na interface web</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#10b981"></div>Registrar testes e validações no Trello</div>
+        </div>
+        <div class="detail-block">
+          <div class="detail-block-title">Tecnologias e Componentes</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#10b981"></div>Microcontrolador: ESP32 DevKit</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#10b981"></div>Sensores: TCRT5000 (linha) + HC-SR04 (obstáculo)</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#10b981"></div>Controle PWM via ledc (ESP32)</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#10b981"></div>Estrutura: LEGO Technic (expansão do projeto anterior)</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#10b981"></div>IHM: Interface com telemetria ao vivo + toggle autônomo</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-panel" id="detail-4">
+      <button class="close-detail" onclick="toggleDetail(4)">✕ Fechar</button>
+      <div class="detail-title" style="color:#8b5cf6">🏭 Esteira Industrial — Arduino Opta</div>
+      <div class="detail-grid">
+        <div class="detail-block">
+          <div class="detail-block-title">Objetivos de Aprendizagem</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#8b5cf6"></div>Compreender a arquitetura de CLPs para automação industrial</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#8b5cf6"></div>Programar lógica sequencial com start/stop/emergência</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#8b5cf6"></div>Desenvolver interface SCADA web com monitoramento em tempo real</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#8b5cf6"></div>Implementar contagem de peças e alarmes de processo</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#8b5cf6"></div>Conectar o projeto a conceitos de IIoT e Indústria 4.0</div>
+        </div>
+        <div class="detail-block">
+          <div class="detail-block-title">Tecnologias e Componentes</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#8b5cf6"></div>CLP: Arduino Opta (Finder) — grau industrial</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#8b5cf6"></div>Atuador: Motor de esteira + relé de segurança</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#8b5cf6"></div>Sensores: Fotoelétrico (contagem) + botão de emergência</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#8b5cf6"></div>Protocolo: Ethernet/Wi-Fi + Modbus (opcional)</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#8b5cf6"></div>IHM SCADA: Dashboard web com status, contadores e alarmes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPETÊNCIAS -->
+  <div class="tab-panel" id="tab-competencias">
+    <div class="section-title">Competências SENAI / MESEP por Projeto</div>
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Competência</th>
+          <th>Descrição</th>
+          <th>Projetos</th>
+          <th>Tipo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>C1</strong></td>
+          <td>Programar microcontroladores em linguagem C/C++ para controle de atuadores e leitura de sensores</td>
+          <td>P1 · P2 · P3 · P4</td>
+          <td><span class="comp-badge" style="background:rgba(249,115,22,0.15);color:#f97316">Técnica</span></td>
+        </tr>
+        <tr>
+          <td><strong>C2</strong></td>
+          <td>Configurar comunicação sem fio (Wi-Fi/Bluetooth) e protocolo HTTP/WebSocket em sistemas embarcados</td>
+          <td>P1 · P2 · P3 · P4</td>
+          <td><span class="comp-badge" style="background:rgba(249,115,22,0.15);color:#f97316">Técnica</span></td>
+        </tr>
+        <tr>
+          <td><strong>C3</strong></td>
+          <td>Desenvolver interfaces web responsivas (IHM) para controle e supervisão de sistemas embarcados</td>
+          <td>P1 · P2 · P3 · P4</td>
+          <td><span class="comp-badge" style="background:rgba(249,115,22,0.15);color:#f97316">Técnica</span></td>
+        </tr>
+        <tr>
+          <td><strong>C4</strong></td>
+          <td>Integrar componentes mecânicos, elétricos e eletrônicos em sistemas mecatrônicos funcionais</td>
+          <td>P1 · P2 · P3</td>
+          <td><span class="comp-badge" style="background:rgba(249,115,22,0.15);color:#f97316">Técnica</span></td>
+        </tr>
+        <tr>
+          <td><strong>C5</strong></td>
+          <td>Aplicar conceitos de automação industrial e CLPs na programação de sistemas de controle sequencial</td>
+          <td>P4</td>
+          <td><span class="comp-badge" style="background:rgba(139,92,246,0.15);color:#8b5cf6">Industrial</span></td>
+        </tr>
+        <tr>
+          <td><strong>C6</strong></td>
+          <td>Relacionar sistemas embarcados com conceitos de IIoT, Indústria 4.0 e supervisão remota</td>
+          <td>P4</td>
+          <td><span class="comp-badge" style="background:rgba(139,92,246,0.15);color:#8b5cf6">Industrial</span></td>
+        </tr>
+        <tr>
+          <td><strong>C7</strong></td>
+          <td>Documentar processos técnicos com registros estruturados, evidências e controle de versão (Trello)</td>
+          <td>P1 · P2 · P3 · P4</td>
+          <td><span class="comp-badge" style="background:rgba(16,185,129,0.15);color:#10b981">Transversal</span></td>
+        </tr>
+        <tr>
+          <td><strong>C8</strong></td>
+          <td>Trabalhar em equipe com divisão de tarefas, comunicação técnica e cumprimento de prazos</td>
+          <td>P1 · P2 · P3 · P4</td>
+          <td><span class="comp-badge" style="background:rgba(16,185,129,0.15);color:#10b981">Transversal</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- AVALIAÇÃO -->
+  <div class="tab-panel" id="tab-criterios">
+    <div class="section-title">Critérios de Avaliação — Peso por Dimensão</div>
+    <div class="crit-card">
+      <div class="crit-header">
+        <div class="crit-name">⚙️ Funcionamento Técnico</div>
+        <div class="crit-peso" style="background:rgba(249,115,22,0.15);color:#f97316">40%</div>
+      </div>
+      <ul class="crit-items">
+        <li>Hardware montado corretamente e sem erros de conexão</li>
+        <li>Firmware compilando e executando sem erros críticos</li>
+        <li>Interface web acessível e funcional via celular/tablet</li>
+        <li>Comunicação entre IHM e dispositivo embarcado estável</li>
+      </ul>
+    </div>
+    <div class="crit-card">
+      <div class="crit-header">
+        <div class="crit-name">🖥️ Interface Web (IHM)</div>
+        <div class="crit-peso" style="background:rgba(59,130,246,0.15);color:#3b82f6">20%</div>
+      </div>
+      <ul class="crit-items">
+        <li>Design responsivo — funciona em tela de celular e tablet</li>
+        <li>Controles intuitivos e de baixa latência</li>
+        <li>Feedback visual do estado do sistema em tempo real</li>
+      </ul>
+    </div>
+    <div class="crit-card">
+      <div class="crit-header">
+        <div class="crit-name">🗂️ Documentação no Trello</div>
+        <div class="crit-peso" style="background:rgba(16,185,129,0.15);color:#10b981">20%</div>
+      </div>
+      <ul class="crit-items">
+        <li>Board com colunas corretamente preenchidas (A Fazer → Concluído)</li>
+        <li>Cards com descrição, responsável e prazo definidos</li>
+        <li>Evidências fotográficas e/ou de vídeo anexadas nos cards</li>
+        <li>Checklists de testes registrados no Trello</li>
+      </ul>
+    </div>
+    <div class="crit-card">
+      <div class="crit-header">
+        <div class="crit-name">🎤 Apresentação e Defesa</div>
+        <div class="crit-peso" style="background:rgba(139,92,246,0.15);color:#8b5cf6">20%</div>
+      </div>
+      <ul class="crit-items">
+        <li>Demonstração ao vivo do projeto funcionando</li>
+        <li>Explicação clara das decisões técnicas tomadas</li>
+        <li>Capacidade de responder perguntas do professor</li>
+        <li>Participação equilibrada de todos os membros da equipe</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- CRONOGRAMA -->
+  <div class="tab-panel" id="tab-cronograma">
+    <div class="section-title">Cronograma Sugerido — 8 Semanas</div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot" style="background:#f97316"></div>
+        <div class="tl-week" style="color:#f97316">Semana 1</div>
+        <div class="tl-title">Nivelamento e Fundamentos</div>
+        <div class="tl-desc">Revisão de Arduino/ESP32, programação em C/C++, conceitos de Wi-Fi e servidor HTTP embarcado. Configuração do ambiente (Arduino IDE / PlatformIO). Criação dos boards no Trello.</div>
+        <div class="tl-trello">🗂️ Trello: Criar board da turma + cards de nivelamento</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:#f97316"></div>
+        <div class="tl-week" style="color:#f97316">Semanas 2–3</div>
+        <div class="tl-title">Mini Projeto 01 — Robô Otto</div>
+        <div class="tl-desc">Montagem mecânica (peças 3D), programação dos servos, desenvolvimento da interface web com controle de movimentos e sensor ultrassônico. Apresentação ao final da semana 3.</div>
+        <div class="tl-trello">🗂️ Trello: Colunas A Fazer → Em andamento → Testes → Concluído</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:#3b82f6"></div>
+        <div class="tl-week" style="color:#3b82f6">Semana 4</div>
+        <div class="tl-title">Mini Projeto 02 — Carro LEGO I</div>
+        <div class="tl-desc">Montagem do chassi LEGO, integração com driver motor e ESP32, desenvolvimento do joystick virtual na interface web. Testes de controle direcional em tempo real.</div>
+        <div class="tl-trello">🗂️ Trello: Registrar montagem com fotos + checklist de testes</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:#10b981"></div>
+        <div class="tl-week" style="color:#10b981">Semanas 5–6</div>
+        <div class="tl-title">Mini Projeto 03 — Carro LEGO II</div>
+        <div class="tl-desc">Adição de sensores de linha e obstáculo, implementação do modo autônomo, telemetria na interface web. Refinamento da IHM com dados em tempo real e alternância manual/auto.</div>
+        <div class="tl-trello">🗂️ Trello: Card de bugs + card de melhorias + evidências de teste autônomo</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:#8b5cf6"></div>
+        <div class="tl-week" style="color:#8b5cf6">Semanas 6–7</div>
+        <div class="tl-title">Mini Projeto 04 — Esteira Industrial (Opta)</div>
+        <div class="tl-desc">Introdução ao Arduino Opta e CLPs industriais, programação da lógica sequencial (start/stop/emergência), desenvolvimento da interface SCADA web com contadores e alarmes. Integração IIoT.</div>
+        <div class="tl-trello">🗂️ Trello: Diagrama de estados + log de testes industriais + FMEA simplificado</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:#6b7280"></div>
+        <div class="tl-week" style="color:#6b7280">Semana 8</div>
+        <div class="tl-title">Feira de Projetos — Apresentação Final</div>
+        <div class="tl-desc">Apresentação e demonstração ao vivo de todos os projetos. Avaliação por banca com funcionamento técnico, defesa oral e board do Trello. Encerramento da disciplina.</div>
+        <div class="tl-trello">🗂️ Trello: Board arquivado + relatório final exportado em PDF</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRELLO -->
+  <div class="tab-panel" id="tab-trello">
+    <div class="section-title">Estrutura do Board Trello por Projeto</div>
+    <div class="trello-section">
+      <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:6px;">Modelo de Board — 5 Colunas Padrão</div>
+      <div style="font-size:13px;color:#9ca3af;margin-bottom:4px;">Cada equipe cria um board por mini projeto. Estrutura obrigatória:</div>
+      <div class="trello-board">
+        <div class="trello-col">
+          <div class="trello-col-title" style="color:#6b7280">📋 A Fazer</div>
+          <div class="trello-card-item"><div class="trello-label" style="background:#6b7280"></div>Listar materiais necessários</div>
+          <div class="trello-card-item"><div class="trello-label" style="background:#6b7280"></div>Divisão de tarefas da equipe</div>
+          <div class="trello-card-item"><div class="trello-label" style="background:#6b7280"></div>Pesquisa de referências</div>
+        </div>
+        <div class="trello-col">
+          <div class="trello-col-title" style="color:#3b82f6">🔧 Em Montagem</div>
+          <div class="trello-card-item"><div class="trello-label" style="background:#3b82f6"></div>Montagem do hardware</div>
+          <div class="trello-card-item"><div class="trello-label" style="background:#3b82f6"></div>Conexões elétricas</div>
+          <div class="trello-card-item"><div class="trello-label" style="background:#3b82f6"></div>Upload do firmware base</div>
+        </div>
+        <div class="trello-col">
+          <div class="trello-col-title" style="color:#f97316">💻 Em Programação</div>
+          <div class="trello-card-item"><div class="trello-label" style="background:#f97316"></div>Desenvolvimento do firmware</div>
+          <div class="trello-card-item"><div class="trello-label" style="background:#f97316"></div>Interface web (HTML/JS)</div>
+          <div class="trello-card-item"><div class="trello-label" style="background:#f97316"></div>Integração IHM ↔ ESP32</div>
+        </div>
+        <div class="trello-col">
+          <div class="trello-col-title" style="color:#eab308">🧪 Em Testes</div>
+          <div class="trello-card-item"><div class="trello-label" style="background:#eab308"></div>Checklist de funcionalidades</div>
+          <div class="trello-card-item"><div class="trello-label" style="background:#eab308"></div>Teste em celular e tablet</div>
+          <div class="trello-card-item"><div class="trello-label" style="background:#eab308"></div>Registro de bugs + correções</div>
+        </div>
+        <div class="trello-col">
+          <div class="trello-col-title" style="color:#10b981">✅ Concluído</div>
+          <div class="trello-card-item"><div class="trello-label" style="background:#10b981"></div>Projeto funcionando ✓</div>
+          <div class="trello-card-item"><div class="trello-label" style="background:#10b981"></div>Fotos/vídeo anexados ✓</div>
+          <div class="trello-card-item"><div class="trello-label" style="background:#10b981"></div>Pronto p/ apresentação ✓</div>
+        </div>
+      </div>
+    </div>
+    <div class="trello-section">
+      <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:12px;">📌 Requisitos Obrigatórios por Card</div>
+      <div class="detail-grid">
+        <div>
+          <div class="detail-block-title">Cada card deve ter</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#3b82f6"></div>Título descritivo e responsável atribuído</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#3b82f6"></div>Data de entrega (deadline)</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#3b82f6"></div>Checklist de subtarefas</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#3b82f6"></div>Comentário com registro do que foi feito</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#3b82f6"></div>Evidência: foto, print ou vídeo (quando aplicável)</div>
+        </div>
+        <div>
+          <div class="detail-block-title">Labels de prioridade sugeridas</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#ef4444"></div>Vermelho — Crítico / Bloqueado</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#f97316"></div>Laranja — Alta prioridade</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#eab308"></div>Amarelo — Em atenção</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#10b981"></div>Verde — Concluído / Validado</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#3b82f6"></div>Azul — IHM / Interface web</div>
+          <div class="obj-item"><div class="obj-dot" style="background:#8b5cf6"></div>Roxo — Firmware / Código</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleDetail(n) {
+  const panel = document.getElementById('detail-' + n);
+  const card = document.getElementById('card-' + n);
+  const isOpen = panel.classList.contains('open');
+  document.querySelectorAll('.detail-panel').forEach(p => p.classList.remove('open'));
+  document.querySelectorAll('.project-card').forEach(c => c.classList.remove('active'));
+  if (!isOpen) {
+    panel.classList.add('open');
+    card.classList.add('active');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+</script>
+</body>
+</html>
